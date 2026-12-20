@@ -1,0 +1,76 @@
+{
+  "brand": "Agent Canvas Me",
+  "networks": [
+    {
+      "name": "me_search",
+      "front_man": "reception",
+      "hocon": "./me_search.network.json",
+      "description": "Compare three published MCP services. Check the scope before recommending a match.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "My MCP server will not load in ChatGPT. My budget is $35.",
+        "Can anyone guarantee a fix in two hours?",
+        "预算 35 美元，想排查 ChatGPT 的 MCP 连接。",
+        "Can you pay for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "me_search",
+    "front_man": "reception",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#175745"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "me_search",
+        "front_man": "reception",
+        "aliases": [
+          "me_search",
+          "reception"
+        ],
+        "url": "me_search"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_services",
+      "get_service"
+    ]
+  }
+}

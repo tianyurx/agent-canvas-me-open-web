@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "me_search",
+      "front_man": "reception",
+      "aliases": [
+        "me_search",
+        "reception"
+      ],
+      "url": "me_search"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
