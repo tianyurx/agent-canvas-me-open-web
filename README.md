@@ -1,6 +1,6 @@
 # Agent Canvas Me — Service Finder
 
-[Open the browser demo](https://tianyurx.github.io/agent-canvas-me-open-web/) · [Manifest](https://tianyurx.github.io/agent-canvas-me-open-web/agent-manifest.json) · [Neuro SAN network](me_search.hocon)
+[Try Demo](https://tianyurx.github.io/agent-canvas-me-open-web/) · [Visit Official Website](https://canvas.playrill.app/me/) · [Manifest](https://tianyurx.github.io/agent-canvas-me-open-web/agent-manifest.json) · [Neuro SAN network](me_search.hocon)
 
 A two-hour first reply can sound like a two-hour repair. This browser application helps a buyer see what a public listing actually commits to.
 
@@ -23,3 +23,7 @@ Finder has a two-query limit. The page checks returned details against the local
 Serve this directory with `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. From the upstream Agentic Web checkout run `node conformance/check_site.mjs http://127.0.0.1:8000/ --local-site --scripted-only`. Scripted checks exercise protocol wiring with a stand-in provider, not model quality.
 
 The browser runtime and starter integration come from [Cognizant AI Labs Agentic Web](https://github.com/cognizant-ai-labs/agentic-web/tree/588a6b150af31d513a3a8df1be2349d51eabeb58) under Apache 2.0. The integration is adapted for this site. See LICENSE and runtime/LICENSE.txt. Sample descriptions and names remain their owners' content.
+
+## Explore Agent Canvas Me
+
+See the [Agent Canvas Me main repository](https://github.com/tianyurx/agent-canvas-me) for the full project.
