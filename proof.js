@@ -10,6 +10,11 @@ export function parseDecision(raw){
  }catch{}
  return {code:t};
 }
+export const sentences=row=>row.scope.split(/(?<=[.!?])\s+/);
+export function withinBudget(row,prompt){
+ const amounts=[...prompt.matchAll(/(?:\$|USD)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/gi)].map(m=>Number(m[1]||m[2]));
+ return !amounts.length || (row.currency==='USD' && Number(row.price)<=Math.min(...amounts));
+}
 export function verifyFacts(d,st){
  const zh=/[\u4e00-\u9fff]/.test(st.prompt)?1:0;
  if(st.denied)return stop('DECLINED',zh);
@@ -25,8 +30,7 @@ export function verifyFacts(d,st){
  const sentence=whole?d.quote:row.scope.split(/(?<=[.!?])\s+/).find(line=>line.includes(d.quote));
  if(!whole||!sentence)return {...fail(),blocked:true,context:sentence};
  if(d.code==='DEADLINE')return {...stop('DEADLINE',zh),quote:d.quote,sentence};
- const amounts=[...st.prompt.matchAll(/(?:\$|USD)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/gi)].map(m=>Number(m[1]||m[2]));
- if(amounts.length&&(row.currency!=='USD'||Number(row.price)>Math.min(...amounts)))return stop('BUDGET',zh);
+ if(!withinBudget(row,st.prompt))return stop('BUDGET',zh);
  return {code:'MATCH',row,quote:d.quote,sentence,zh};
 }
 export function verify(d,st){
@@ -43,8 +47,7 @@ export function verify(d,st){
   if(typeof name!=='string'||!tokens(name).length)return fail();
   if(!tokens(name).every(word=>source.has(word)))return stop('NO_MATCH',zh);
  }
- if(typeof d.reason!=='string'||!d.reason.trim()||d.reason.length>240||/[＄$€£¥<>]|https?:|(?:^|\s)\d+(?:[.,]\d+)?(?:\s|$)|[0-9]\s*(?:元|美元|天|小时)/i.test(d.reason))return fail();
- return {...facts,text:(zh?'模型判断 · ':'Agent assessment · ')+d.reason.trim()};
+ return {...facts,sentence:facts.row.scope,text:zh?'智能体选出的匹配依据已高亮。请核对下方完整服务范围。':'The agent highlighted its evidence in the full scope below.'};
 }
 export function evidence(box,v){
  show(v,box);
@@ -60,7 +63,7 @@ export function evidence(box,v){
  m.textContent=v.quote;
  b.append(v.sentence.slice(0,i),m,v.sentence.slice(i+v.quote.length));
  const details=box.querySelector('details');
- if(details)details.before(label,b);else box.append(label,b);
+ if(details)details.replaceWith(label,b);else box.append(label,b);
 }
 export function flow(el,step,labels=[],bad=false){
  if(!el)return;

@@ -14,10 +14,18 @@ function play(index,instant=false){
  function tick(){
   box.className='result';box.replaceChildren();
   if(i<3){
-   box.textContent=['Reception passed the public request to Finder.','Finder searched the sample listings.','Finder read the full scope from '+run.details.map(r=>r.creator).join(' and ')+'.'][i];
+   box.textContent=['Reception passed the public request to Finder.','Finder searched the sample listings.','Finder read the full scope from '+run.details.map(r=>r.title).join(' and ')+'.'][i];
   }else{
    clearInterval(timer);labels[3]=v.row?'Quote verified':v.code==='DEADLINE'?'No fix promised':'Match blocked';
    evidence(box,v);
+   if(v.row && run.details.length>1){
+    const other=run.details.find(r=>r.page_id!==v.row.page_id||r.slot!==v.row.slot);
+    if(other){
+     const note=document.createElement('details'),label=document.createElement('summary');
+     label.textContent='Also compared · '+other.title;
+     note.append(label,document.createTextNode(other.scope));box.append(note);
+    }
+   }
    if(v.blocked){
     const x=document.createElement('div');x.className='audit';
     const head=document.createElement('small');head.textContent='Source context · omitted words highlighted';

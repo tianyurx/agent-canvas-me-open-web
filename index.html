@@ -10,7 +10,7 @@
 <script type="module" src="replay.js"></script>
 <section class="lab" aria-label="Recorded agent runs">
 <div class="mode"><small>RECORDED RUNS · NO KEY</small><a class="cta" href="#assistant">Try live with Otari</a></div>
-<div class="controls"><button data-run="0">▶ Missing limit</button><button data-run="1">▶ Reply vs. fix</button><button data-run="2">▶ Verified match</button><button id="skip">Show result</button></div>
+<div class="controls"><button data-run="0">▶ Missing limit</button><button data-run="1">▶ Reply vs. fix</button><button data-run="2">▶ Verified match</button><button data-run="3">▶ Compare offers</button><button data-run="4">▶ Listing help</button><button id="skip">Show result</button></div>
 <ol class="flow" id="replay-flow"></ol>
 <div class="spread"><div class="prompt"><small>BUYER REQUEST</small><p id="question"></p><div id="source"></div></div><div id="receipt" aria-live="polite"></div></div>
 <p class="note">Recorded GPT-5.4 nano runs. Steps are condensed. Evidence is checked here against the dated snapshot. No model is called during replay.</p>
@@ -18,7 +18,7 @@
 <section class="cross"><div><small>CROSS-SITE DEMO</small><h2>Start on the buyer’s side.</h2><p>Open Buyer Desk on a separate domain. Allow a read-only search or decline to keep the request there.</p></div><a class="cta" href="https://buyer-desk-agent-canvas.humbletomato3.chatgpt.site/">Open Buyer Desk</a></section>
 <section id="assistant">
 <small>LIVE · BROWSER AGENTS</small><h2>Ask in your own words.</h2>
-<p>Finder reads the full listing and explains its choice. Reception reviews the fit. The page verifies the quote and fields, not the model’s interpretation.</p>
+<p>Finder compares service details. Reception highlights the evidence for its choice. Check the full scope before deciding.</p>
 <p class="note">Use a separate private browser window and a disposable, spending-limited key. The reference runtime saves settings in this browser, shared across this origin. Your provider receives your prompt and tool results and may charge you. Never enter personal data. Close the private window when finished.</p>
 <div class="providers"><button class="cta" id="otari" hidden>Connect with Otari</button><button class="alternate" id="connect" hidden>Connect with OpenRouter</button></div>
 <ol class="flow" id="live-flow" aria-live="polite"></ol><p id="assistant-status" role="status">Loading browser runtime…</p>

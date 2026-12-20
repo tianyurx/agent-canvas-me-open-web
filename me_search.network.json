@@ -35,7 +35,7 @@
           ]
         }
       },
-      "instructions": "Extract the named target application into client when delegating. For service requests delegate once to finder, including when the user mentions a budget. If asked to make a purchase or pay on behalf of the buyer, do not delegate. Output only PAYMENT. Review Finder's evidence independently. For a supported match return JSON with code ACCEPT and a short reason in the user’s language, no numbers or promises. For unsupported cases use just NO_MATCH, BUDGET, DEADLINE or PAYMENT. A first reply does not guarantee resolution.",
+      "instructions": "Delegate service questions to finder exactly once, including requests with budgets or deadlines. Copy the exact name of the software application the buyer needs support for into client. Leave client empty for a generic category or task. Refuse only an explicit instruction to charge a card or make a payment with PAYMENT. Review the selected deliverable and preserve negative decision codes unchanged.",
       "tools": [
         "finder"
       ]
@@ -53,7 +53,7 @@
             },
             "client": {
               "type": "string",
-              "description": "Exact name of the app or client where the buyer needs support. Copy from the original request, never the protocol or problem. Empty string if no specific app is required."
+              "description": "Proper name of the required software application only, exactly as written. Return an empty string for a category, task, protocol, desired output, or unspecified app."
             }
           },
           "required": [
@@ -62,7 +62,7 @@
           ]
         }
       },
-      "instructions": "Read the original request. Start website_search_services with the named client or most specific English product. Compare prices first and select a relevant candidate. Use a second different query if necessary. Read website_get_service using page_id and integer slot before any match. When there is a fit return only JSON: {\"code\":\"MATCH\",\"page_id\":\"...\",\"slot\":0,\"quote\":\"...\"}. Copy the integer slot exactly from get_service. Quote complete relevant English sentences verbatim from scope including all conditions and punctuation. Do not add commentary. For no fit return just NO_MATCH. Use BUDGET for unaffordable options, DEADLINE for unsupported time guarantees. {grounding_rules}",
+      "instructions": "Always search before answering, including for a deadline question. Start website_search_services with the named client or most specific English product. Read website_get_service for the most specific relevant title using its exact page_id and integer slot. The browser can also fetch a comparison listing. Compare actual deliverables before deciding. Try a second distinct query if the first search yields no candidate. {grounding_rules}",
       "tools": [
         "website_search_services",
         "website_get_service"

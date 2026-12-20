@@ -20,7 +20,7 @@ for(const row of catalog)test('Unabridged detail '+key(row),()=>{
 });
 for(const [index,r] of runs.entries())test('Replay with production verifier '+index,()=>{
  const result=verify(r.decision,{...contexts(r.details),prompt:r.prompt});
- assert.equal(result.code,['UNVERIFIED','DEADLINE','MATCH'][index]);
+ assert.equal(result.code,['UNVERIFIED','DEADLINE'][index]??'MATCH');
  if(index===0)assert.equal(result.blocked,true);
  else assert.equal(result.quote,r.quote);
 });
@@ -28,7 +28,7 @@ const row=catalog[0],ok=match(row);
 for(const field of ['scope','creator','title','price','currency','delivery_days','page_id','slot']){
  test('Reject modified '+field,()=>assert.equal(verify(ok,contexts([{...row,[field]:'tamper'}])).code,'UNVERIFIED'));
 }
-for(const [name,change] of Object.entries({truncated:{quote:row.scope.slice(0,-2)},invented:{quote:'Guaranteed.'},absent:{slot:200},noReason:{reason:''},extraPrice:{reason:'I can do this for $9.'}})){
+for(const [name,change] of Object.entries({truncated:{quote:row.scope.slice(0,-2)},invented:{quote:'Guaranteed.'},absent:{slot:200}})){
  test(name,()=>assert.equal(verify({...ok,...change},contexts([row])).code,'UNVERIFIED'));
 }
 test('No unverified recommendations',()=>assert.equal(verify(ok,contexts([])).code,'UNVERIFIED'));
@@ -43,4 +43,26 @@ test('Require a product assessment',()=>assert.equal(verify({...ok,client:null},
 test('Do not accept unlisted products',()=>assert.equal(verify({...ok,client:'UnlistedProduct'},contexts([row])).code,'NO_MATCH'));
 test('Require evidence for the client identified before lookup even if the reviewer omits it',()=>{
  assert.equal(verify({...ok,client:'AnotherUnlistedClient'},contexts([row])).code,'NO_MATCH');
+});
+
+test('Do not render model additions to the verified scope',()=>{
+ const result=verify({...ok,reason:'Extra troubleshooting for $9.'},contexts([row]));
+ assert.equal(result.sentence,row.scope);
+ assert.doesNotMatch(result.text,/Extra troubleshooting|\$9/);
+});
+test('A complete sentence from a different offer by the same creator fails',()=>{
+ const a=catalog.find(r=>catalog.some(o=>o.page_id===r.page_id&&o.slot!==r.slot));
+ const b=catalog.find(o=>o.page_id===a.page_id&&o.slot!==a.slot);
+ assert.equal(verify({...match(a),quote:b.scope},contexts([a,b])).code,'UNVERIFIED');
+});
+test('Compare distinct same-price offers and highlight migration, not setup',()=>{
+ const r=runs[3];
+ assert.equal(r.details.length,2);
+ assert.equal(r.details[0].price,r.details[1].price);
+ assert.match(r.quote,/migrated to an importable n8n workflow/);
+});
+test('Directory materials include both the deliverable and buyer responsibility',()=>{
+ const r=runs[4],result=verify(r.decision,{...contexts(r.details),prompt:r.prompt});
+ assert.match(result.quote,/ready entries/);
+ assert.match(result.sentence,/You submit. Not a guarantee/);
 });
