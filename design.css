@@ -32,3 +32,8 @@ mark{background:#ffcf92;color:#342610;padding:1px 2px}
 #activity{white-space:normal}
 #compare select{appearance:none;background:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 20px) 52%/6px 6px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) calc(100% - 14px) 52%/6px 6px no-repeat;padding-right:32px}
 @media(max-width:760px){.spread{grid-template-columns:100%}.flow{grid-template-columns:1fr 1fr;gap:12px}.controls{gap:6px}.controls button,#skip{font-size:14px;padding:9px;margin:0}.prompt{padding:20px}.prompt p{font-size:21px}nav strong{width:100%}nav{gap:14px}nav a{font-size:14px}#agent-app .assistant-panels{display:block}}
+.providers{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.providers .alternate{border:0;font:inherit;color:#164d42;background:transparent;cursor:pointer;text-decoration:underline}
+.desk,.desk>*,.spread>*{min-width:0}
+.mode a.cta{display:inline-block}
+#filter{margin-bottom:4px}

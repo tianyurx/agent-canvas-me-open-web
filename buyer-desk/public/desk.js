@@ -1,5 +1,5 @@
 import {registerRemoteActions} from './runtime/action-transport.js';
-import {evaluateFit,show} from './catalog-ui.js';
+import {compare,show} from './catalog-ui.js';
 const base=Object.keys((await (await fetch('./visitor.network.json')).json()).link_labels||{})[0]?.replace(/me_search$/,'');
 const $=id=>document.getElementById(id),box=$('receipt');
 $('source').textContent=base;
@@ -28,7 +28,7 @@ $('allow').onclick=async()=>{
   const {page_id,slot}=services[0],detail=await call('get_service',{page_id,slot});
   if(detail.page_id!==page_id||slot!==detail.slot)throw Error();
   log(3,'get_service');
-  show(evaluateFit('MATCH: '+page_id,{prompt:'ChatGPT MCP connection $35',details:new Map([[page_id,detail]])}),box);
+  show(compare(detail,35),box);
  }catch{box.textContent='Could not verify a remote listing. No local fallback was used.'}
  finally{$('allow').disabled=$('deny').disabled=false}
 };

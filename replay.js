@@ -6,7 +6,7 @@ function play(index,instant=false){
  clearInterval(timer);
  const run=runs[index];
  const box=$('receipt'), labels=[run.calls.includes('me_search')?'Partner accepted':'Task received','search_services','get_service','Checking quote'];
- const v=verify('MATCH: '+run.quote,{prompt:run.prompt,details:new Map(run.details.map(r=>[r.page_id,r]))});
+ const v=verify(run.decision,{prompt:run.prompt,details:new Map(run.details.map(r=>[JSON.stringify([r.page_id,r.slot]),r]))});
  $('question').textContent=run.prompt;
  $('source').textContent=run.source+' · '+run.model+' · '+run.calls.map(s=>s.replace('website_','')).join(' / ');
  document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.run===index)));
@@ -16,7 +16,7 @@ function play(index,instant=false){
   if(i<3){
    box.textContent=['Reception passed the public request to Finder.','Finder searched the sample listings.','Finder read the full scope from '+run.details.map(r=>r.creator).join(' and ')+'.'][i];
   }else{
-   clearInterval(timer);labels[3]=v.row?'Match verified':v.code==='DEADLINE'?'No fix promised':'Match blocked';
+   clearInterval(timer);labels[3]=v.row?'Quote verified':v.code==='DEADLINE'?'No fix promised':'Match blocked';
    evidence(box,v);
    if(v.blocked){
     const x=document.createElement('div');x.className='audit';

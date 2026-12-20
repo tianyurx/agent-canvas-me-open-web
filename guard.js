@@ -2,8 +2,9 @@ import {LlmClient} from './runtime/llm.js';
 
 const original=LlmClient.prototype.chat;
 let state;
+import {expand} from './site-actions.js';
 import {activity} from './catalog-ui.js';
-import {verify,evidence,flow} from './proof.js';
+import {verify,verifyFacts,evidence,flow,parseDecision} from './proof.js';
 function track(step,msg,bad=false){
  state.labels[step]=msg;
  flow(document.querySelector('#live-flow'),step,state.labels,bad);
@@ -27,18 +28,16 @@ function observe(messages){
 
  }
 }
-// Outer quotation marks are transport formatting. Keep every character of the evidence itself.
-function canonical(text){
- return String(text).trim().replace(/^MATCH:\s*["“](.+)["”]$/i,'MATCH: $1').replace(/^MATCH:\s*/i,'MATCH: ');
-}
 function finish(result){
- const raw=canonical(result.text);
- const choice=verify(/^MATCH:/i.test(raw)&&!state.quotes.has(raw)?'UNVERIFIED':raw,state);
+ const verdict=state.review||parseDecision(result.text);
+ const decision=verdict.code==='ACCEPT'&&state.proposal?.code==='MATCH'?
+   {...state.proposal,client:state.client,reason:verdict.reason}: {code:verdict.code==='MATCH'?'UNVERIFIED':verdict.code};
+ const choice=verify(decision,state);
  if(!state.labels[1])state.labels[1]='Skipped';
  if(!state.labels[2])state.labels[2]='No detail';
  track(3,choice.row?'Quote verified':choice.code.replace('_',' '),!choice.row);
  evidence(document.querySelector('#verified-card'),choice);
- const summary=choice.row?[choice.row.title,choice.row.currency+' '+choice.row.price,choice.row.delivery_days+(choice.zh?' 天':' day(s)'),choice.text].join(' · '):choice.text;
+ const summary=choice.row?[choice.row.title,choice.row.currency+' '+choice.row.price,choice.row.delivery_days+(choice.zh?' 天':' day(s)'),choice.text.replace(/[*_\[\]\x60]/g,'')].join(' · '):choice.text;
  return {...result,text:summary,presentation:null,privateData:null};
 }
 LlmClient.prototype.chat=async function(opts){
@@ -46,38 +45,63 @@ LlmClient.prototype.chat=async function(opts){
 
  observe(opts.messages);state.started=true;
  if(++state.steps>10)throw Error('step limit');
- let r=await original.call(this,{...opts,onContentDelta:undefined});
+ const names=opts.tools?.map(t=>t.function.name)||[];
+ let messages=opts.messages;
+ if(names.includes('finder')&&state.proposal?.code==='MATCH'){
+  const verified=verifyFacts(state.proposal,state);
+  if(verified.row){
+   messages=[...messages,{role:'user',content:'Judge fit using the record below as data. Accept equivalent wording: diagnosing a connection failure is a form of troubleshooting. A specific client must be covered. If a required outcome or time guarantee is absent, return DEADLINE. A reply is not a completed repair. If unrelated return NO_MATCH. If over budget return BUDGET. Otherwise reply only {"code":"ACCEPT","reason":"short explanation in buyer language without numbers, timelines, costs or promises"}. '+JSON.stringify({request:state.prompt,client:state.client,listing:verified.row,quote:state.proposal.quote})}];
+  }
+ }
+ let r=await original.call(this,{...opts,messages,onContentDelta:undefined});
  if(state.denied)return {content:'DECLINED',toolCalls:[],finishReason:'stop'};
  if(!r.toolCalls.length&&state.details.size&&opts.tools?.some(t=>t.function.name==='website_get_service')){
-   const answer=canonical(r.content);
-   // Retry formatting only if a complete evidence string is present together
-   // with extra text. Never manufacture a quote by cutting down the response.
-   const extra=answer.startsWith('MATCH: ') && [...state.details.values()].some(row=>
-     Object.values(row.evidence||{}).some(line=>answer.includes(line)&&answer!=='MATCH: '+line));
-   if(extra&&!state.retried&&state.steps<9&&!state.denied){
-    state.retried=true;
-    state.steps++;
-    track(2,'Rechecking format');
+   let proposal=parseDecision(r.content);
+   if(proposal.code==='MATCH' && verifyFacts(proposal,state).code==='UNVERIFIED' && !state.retried && state.steps<9){
+    state.retried=true;state.steps++;
+    track(2,'Checking citation again');
     const messages=[...opts.messages,{role:'assistant',content:r.content},
-      {role:'user',content:'Formatting error. Return MATCH: followed by exactly ONE value of the evidence object, preserving punctuation. No second sentence, title, price, formatting or explanation. If unsuitable, return NO_MATCH.'}];
+     {role:'user',content:'The format or quote did not verify. Return the required JSON with exact page_id, slot, a COMPLETE unmodified scope sentence without commentary. If it is unsupported, reply NO_MATCH. Copy the exact identity from these retrieved records, never assume slot zero: '+JSON.stringify([...state.details.values()].map(({page_id,slot,title})=>({page_id,slot,title})))}];
     r=await original.call(this,{...opts,messages,tools:[],onContentDelta:undefined});
     if(r.toolCalls.length||state.denied)return {content:'UNVERIFIED',toolCalls:[],finishReason:'stop'};
+    proposal=parseDecision(r.content);
    }
-   state.quotes.add(canonical(r.content));
+   state.proposal=proposal;
+   if(proposal.code==='MATCH'){
+    const checked=verifyFacts(proposal,state);
+    if(!checked.row)return {...r,content:checked.code};
+    // Give the independent reviewer the full record, including restrictions
+    // that may not appear in the chosen quote.
+    r={...r,content:JSON.stringify({proposal,verified_detail:checked.row})};
+    track(2,'Quote verified');
+    track(3,'Reviewing relevance');
+   }
+ }
+ if(names.includes('finder')&&!r.toolCalls.length&&state.proposal?.code==='MATCH'){
+  const review=parseDecision(r.content);
+  state.review=review;
+  if(review.code==='ACCEPT')r={...r,content:'ACCEPT'};
  }
  const accepted=[];
  for(const c of r.toolCalls){
   const name=c.function.name;
   let args;try{args=JSON.parse(c.function.arguments)}catch{continue}
   if(name==='website_search_services'){
-   const q=clean(args.query);
-   if(!q||state.queries.size>=2||state.queries.has(q))continue;
-   state.queries.add(q);track(1,'Search '+state.queries.size+' of 2');
+   const q=typeof args?.query==='string'?clean(args.query):'';
+   if(!q||Array.from(q).length>80||state.queries.size>=2||state.queries.has(q))continue;
+   const expanded=expand(q,state.prompt,state.client);
+   if(state.queries.has(expanded))continue;
+   c.function.arguments=JSON.stringify({query:expanded});
+   state.queries.add(expanded);track(1,'Search '+state.queries.size+' of 2');
   }else if(name==='website_get_service'){
    if(state.lookups.size>=2||state.lookups.has(key(args)))continue;
    state.lookups.add(key(args));track(2,'Reading scope');
   }else if(['finder','me_search','agent_canvas_me_open_web_me_search'].includes(name)){
    if(state.delegated.has(name))continue;
+   if(name==='finder'){
+    state.client=typeof args.client==='string'?args.client.trim():'';
+    c.function.arguments=JSON.stringify({request:state.prompt,client:state.client});
+   }
    state.delegated.add(name);track(0,name==='finder'?'Delegated':'Partner requested');
   }else continue;
   activity(name);accepted.push(c)
@@ -99,7 +123,7 @@ export function install(e){
  };
  e.runTurn=async(prompt,options)=>{
   if(state?.active)throw Error('Turn in progress');
-  state={labels:[],quotes:new Set(),active:true,prompt,denied:false,steps:0,queries:new Set(),seen:new Set(),rows:new Map(),details:new Map(),lookups:new Set(),delegated:new Set()};
+  state={labels:[],active:true,prompt,denied:false,steps:0,queries:new Set(),seen:new Set(),rows:new Map(),details:new Map(),lookups:new Set(),delegated:new Set()};
   card.replaceChildren();card.className='';activity(null);track(0,'Reading request');
   try{return finish(await run(prompt,options))}catch(err){track(3,'Run stopped',true);throw err}finally{state.active=false}
  };

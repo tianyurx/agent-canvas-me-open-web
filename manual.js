@@ -1,15 +1,25 @@
-import {search_services,get_service} from './site-actions.js';
-import {evaluateFit,show} from './catalog-ui.js';
-const $=s=>document.querySelector(s),form=$('#compare'),budget=$('#limit');
+import {catalog,captured} from './catalog.js';
+import {show,compare,stop} from './catalog-ui.js';
+const $=id=>document.getElementById(id),task=$('task'),budget=$('limit');
+$('snapshot').textContent=catalog.length+' LISTINGS · '+captured+' UTC';
 function run(){
- const task=$('#task').value,q=task+' $'+budget.value;
- const rows=search_services({query:task}).services.map(get_service).sort((a,b)=>a.price-b.price);
- const candidate=rows[0];
- const v=evaluateFit(candidate?'MATCH: '+candidate.page_id:'NO_MATCH',{prompt:q,details:new Map(rows.map(r=>[r.page_id,r]))});
- show(v,$('#answer'));
- $('#steps').textContent=rows.length+' found   /   '+rows.length+' checked   /   '+(v.row?1:0)+' shown';
+ const row=catalog[task.value];
+ const v=row?compare(row,budget.valueAsNumber):stop('NO_MATCH');
+ show(v,$('answer'));
+ $('steps').textContent=task.length+' of '+catalog.length+' listings · price check only';
 }
-form.onsubmit=e=>{e.preventDefault();run()};
-form.onchange=run;
+function browse(){
+ const input=$('filter').value.trim().toLowerCase(),items=[];
+ catalog.forEach((r,i)=>{
+  if(input&&!(r.creator+' '+r.title).toLowerCase().includes(input))return;
+  items.push(new Option(r.creator+' · '+r.title,i));
+ });
+ task.replaceChildren(...items);
+ if(!input)task.value=String(catalog.findIndex(r=>r.title.toLowerCase().includes('first reply')));
+ run();
+}
+$('filter').oninput=browse;
+$('compare').onsubmit=e=>{e.preventDefault();run()};
+task.onchange=budget.oninput=run;
 document.querySelectorAll('[data-limit]').forEach(el=>el.onclick=()=>{budget.value=el.dataset.limit;run()});
-run();
+browse();

@@ -1,37 +1,56 @@
-import {supportsQuote} from './relevance.js';
-import {evaluateFit,show} from './catalog-ui.js';
-import {get_service} from './site-actions.js';
+import {show,stop,sameDetail} from './catalog-ui.js';
 
-export function verify(raw,st){
- const fail=()=>evaluateFit('UNVERIFIED',st);
- if(st.denied)return fail();
- const match=String(raw).trim().match(/^MATCH:\s*(.+)$/i);
- if(!match)return evaluateFit(raw,st);
- const quote=match[1].trim().replace(/^"(.+)"$/,'$1');
- const candidates=[...st.details.values()].filter(row=>{
-   const sample=get_service(row);
-   return sample.title && ['title','scope','currency','price','delivery_days','creator'].every(k=>sample[k]===row[k])
-      && row.scope.includes(quote);
- });
- if(candidates.length!==1 || quote.length<18)return fail();
- const row=candidates[0];
- const sentence=row.scope.split(/(?<=[.!?])\s+/).find(s=>s.includes(quote));
- if(!sentence||sentence!==quote)return {...fail(),blocked:true,context:sentence};
- if(!supportsQuote(row,st.prompt,quote))return {...fail(),unrelated:true};
- const result=evaluateFit('MATCH: '+row.page_id,st);
- if(result.code==='DEADLINE' && /reply|answers|guarantee/i.test(quote))return {...result,quote,sentence};
- return result.row?{...result,quote,sentence}:result;
+// The agents decide relevance. This boundary checks identity, the literal source
+// and numeric fields. A valid citation is not a guarantee that the interpretation is correct.
+export function parseDecision(raw){
+ const t=String(raw).trim().replace(/^```(?:json)?\s*|\s*```$/gi,'');
+ try{
+  const d=JSON.parse(t);
+  if(d&&typeof d==='object'&&!Array.isArray(d))return d;
+ }catch{}
+ return {code:t};
+}
+export function verifyFacts(d,st){
+ const zh=/[\u4e00-\u9fff]/.test(st.prompt)?1:0;
+ if(st.denied)return stop('DECLINED',zh);
+ const fail=()=>stop('UNVERIFIED',zh);
+ if(!d||typeof d.code!=='string')return fail();
+ if(!['MATCH','DEADLINE'].includes(d.code)||(!d.quote&&d.code==='DEADLINE'))return stop(d.code,zh);
+ if(typeof d.quote!=='string'||!d.quote.trim()||!Number.isInteger(d.slot)||typeof d.page_id!=='string')return fail();
+ const row=st.details.get(JSON.stringify([d.page_id,d.slot]));
+ if(!sameDetail(row))return fail();
+ const start=row.scope.indexOf(d.quote),end=start+d.quote.length;
+ const whole=start>=0&&(start===0||/[.!?]\s+$/.test(row.scope.slice(0,start))) &&
+   (end===row.scope.length||(/[.!?]$/.test(d.quote)&&/^\s/.test(row.scope.slice(end))));
+ const sentence=whole?d.quote:row.scope.split(/(?<=[.!?])\s+/).find(line=>line.includes(d.quote));
+ if(!whole||!sentence)return {...fail(),blocked:true,context:sentence};
+ if(d.code==='DEADLINE')return {...stop('DEADLINE',zh),quote:d.quote,sentence};
+ const amounts=[...st.prompt.matchAll(/(?:\$|USD)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/gi)].map(m=>Number(m[1]||m[2]));
+ if(amounts.length&&(row.currency!=='USD'||Number(row.price)>Math.min(...amounts)))return stop('BUDGET',zh);
+ return {code:'MATCH',row,quote:d.quote,sentence,zh};
+}
+export function verify(d,st){
+ const facts=verifyFacts(d,st);
+ if(!facts.row)return facts;
+ const {zh}=facts;
+ const fail=()=>stop('UNVERIFIED',zh);
+ // Reception extracts the target app before seeing any listing. Never infer a supported client from a protocol.
+ if(typeof d.client!=="string")return fail();
+ const tokens=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+ const source=new Set(tokens(facts.row.title+' '+facts.row.scope));
+ if(d.client){
+  const name=d.client;
+  if(typeof name!=='string'||!tokens(name).length)return fail();
+  if(!tokens(name).every(word=>source.has(word)))return stop('NO_MATCH',zh);
+ }
+ if(typeof d.reason!=='string'||!d.reason.trim()||d.reason.length>240||/[＄$€£¥<>]|https?:|(?:^|\s)\d+(?:[.,]\d+)?(?:\s|$)|[0-9]\s*(?:元|美元|天|小时)/i.test(d.reason))return fail();
+ return {...facts,text:(zh?'模型判断 · ':'Agent assessment · ')+d.reason.trim()};
 }
 export function evidence(box,v){
  show(v,box);
  if(v.blocked){
   const p=document.createElement('p');
   p.textContent=v.zh?'引文缺少完整条件，推荐已拦截。':'Incomplete evidence. The recommendation was withheld.';
-  box.append(p);
- }
- if(v.unrelated){
-  const p=document.createElement('p');
-  p.textContent=v.zh?'原文不能证明该服务适合这个需求。':'The source sentence does not establish a fit for this task.';
   box.append(p);
  }
  if(!v.quote)return;
