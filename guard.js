@@ -4,7 +4,7 @@ const original=LlmClient.prototype.chat;
 let state;
 import {expand} from './site-actions.js';
 import {activity} from './catalog-ui.js';
-import {verify,withinBudget,sentences,evidence,flow,parseDecision} from './proof.js';
+import {alternative,verify,withinBudget,sentences,evidence,flow,parseDecision} from './proof.js';
 function track(step,msg,bad=false){
  state.labels[step]=msg;
  flow(document.querySelector('#live-flow'),step,state.labels,bad);
@@ -67,7 +67,7 @@ LlmClient.prototype.chat=async function(opts){
   messages=judge('You are Finder. Rank the options for the requested work. The title and scope together define the deliverable. Choose the most specific offer for the action the buyer wants, including synonyms or translated requests. Generic requests may match a more specific offer. A budget is a ceiling, not an exact price. Match only supported applications. Return {"code":"MATCH","candidate":1} using the best candidate number. Choose the closest task even when some details are uncertain. Reception checks for exclusions. Use code NO_MATCH only for unrelated work.',{options:rows.map((row,i)=>({candidate:i+1,...row}))});
  }else if(reviewing){
   const row=state.proposal.row;
-  messages=judge('You are Reception. Select evidence for the service Finder chose. Identify the sentence that best explains what the buyer receives. Choose the specific task or deliverable. Choose the sentence stating the core work even if another sentence mentions buyer responsibilities. Avoid highlighting administrative details, time limits and disclaimers. Use the full title for context and allow synonymous wording. Output {"code":"ACCEPT","sentence":1} with the actual sentence number. If no sentence supports the requested task, or the buyer asks for work expressly left to the buyer, veto with {"code":"NO_MATCH"}. If a required deadline or guarantee is unsupported return {"code":"DEADLINE"}. A first reply is not resolution.',{listing:{...row,scope:sentences(row).map((text,i)=>({sentence:i+1,text}))}});
+  messages=judge('You are Reception. Select evidence for the service Finder chose. Identify the sentence that best explains what the buyer receives. Choose the specific task or deliverable. Choose the sentence stating the core work even if another sentence mentions buyer responsibilities. Avoid highlighting administrative details, time limits and disclaimers. Use the full title for context and allow synonymous wording. Output {"code":"ACCEPT","sentence":1} with the actual sentence number. Equivalent symptoms and paraphrases count as evidence. A problem description requests help diagnosing the issue unless it explicitly asks for a guaranteed result. Veto unrelated work or work expressly left to the buyer with {"code":"NO_MATCH"}. If a required deadline or guarantee is unsupported return {"code":"DEADLINE"}. A first reply is not resolution.',{listing:{...row,scope:sentences(row).map((text,i)=>({sentence:i+1,text}))}});
  }
  let r=await original.call(this,{...opts,messages,...(comparing||reviewing?{tools:[]}:{}),onContentDelta:undefined});
  if(state.denied)return {content:'DECLINED',toolCalls:[],finishReason:'stop'};
@@ -105,7 +105,7 @@ LlmClient.prototype.chat=async function(opts){
    // Keep the model selection and read one alternative from the same result set.
    // Both go through the normal read-only tool transport and receipt checks.
    if(!state.lookups.size&&state.rows.has(key(args))){
-    const alt=[...state.rows.values()].find(x=>key(x)!==key(args));
+    const alt=alternative([...state.rows.values()],args,state.prompt);
     if(alt){
      const {page_id,slot}=alt;
      state.lookups.add(key(alt));

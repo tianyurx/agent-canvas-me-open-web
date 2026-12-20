@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {verify,parseDecision} from '../proof.js';
+import {alternative,verify,parseDecision} from '../proof.js';
 import {catalog,captured} from '../catalog.js';
 import {get_service,search_services} from '../site-actions.js';
 import {runs} from '../runs.js';
@@ -65,4 +65,11 @@ test('Directory materials include both the deliverable and buyer responsibility'
  const r=runs[4],result=verify(r.decision,{...contexts(r.details),prompt:r.prompt});
  assert.match(result.quote,/ready entries/);
  assert.match(result.sentence,/You submit. Not a guarantee/);
+});
+
+test('Keep an affordable alternative even when the first two hits exceed the limit',()=>{
+ const options=['60','80','20'].map((price,slot)=>({page_id:'example',slot,currency:'USD',price}));
+ assert.equal(alternative(options,options[0],'$35'),options[2]);
+ assert.equal(alternative(options,options[2],'$90'),options[0]);
+ assert.equal(alternative(options.slice(0,1),options[0],'$90'),undefined);
 });

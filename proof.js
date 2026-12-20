@@ -15,6 +15,10 @@ export function withinBudget(row,prompt){
  const amounts=[...prompt.matchAll(/(?:\$|USD)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/gi)].map(m=>Number(m[1]||m[2]));
  return !amounts.length || (row.currency==='USD' && Number(row.price)<=Math.min(...amounts));
 }
+export function alternative(rows,selected,prompt){
+ const others=rows.filter(r=>r.page_id!==selected.page_id||r.slot!==selected.slot);
+ return others.find(row=>withinBudget(row,prompt))??others[0];
+}
 export function verifyFacts(d,st){
  const zh=/[\u4e00-\u9fff]/.test(st.prompt)?1:0;
  if(st.denied)return stop('DECLINED',zh);
