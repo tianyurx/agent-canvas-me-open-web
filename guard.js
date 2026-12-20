@@ -4,7 +4,7 @@ const original=LlmClient.prototype.chat;
 let state;
 import {expand} from './site-actions.js';
 import {activity} from './catalog-ui.js';
-import {alternative,verify,withinBudget,sentences,evidence,flow,parseDecision} from './proof.js';
+import {alternative,verify,afterSearch,refusalCode,withinBudget,sentences,evidence,flow,parseDecision} from './proof.js';
 function track(step,msg,bad=false){
  state.labels[step]=msg;
  flow(document.querySelector('#live-flow'),step,state.labels,bad);
@@ -19,6 +19,7 @@ function observe(messages){
   if(a.status!=='succeeded'||!a.result||state.seen.has(a.requestId))continue;
   const r=a.result;
   if(a.action?.endsWith('/me_search#search_services')&&Array.isArray(r.services)){
+   state.searched=true;
    track(1,r.services.length+' returned');
    for(const row of r.services.slice(0,3))state.rows.set(key(row),row);
   }else if(a.action?.endsWith('/me_search#get_service')&&state.rows.has(key(r))&&r.title&&r.currency&&r.price!=null&&Number.isFinite(+r.price)&&Number.isInteger(r.delivery_days)&&r.scope){
@@ -35,7 +36,7 @@ function finish(result){
  const choice=verify(decision,state);
  if(!state.labels[1])state.labels[1]='Skipped';
  if(!state.labels[2])state.labels[2]='No detail';
- track(3,choice.row?'Quote verified':choice.code.replace('_',' '),!choice.row);
+ track(3,choice.row?'Quote verified':choice.code.replaceAll('_',' '),!choice.row);
  evidence(document.querySelector('#verified-card'),choice);
  const summary=choice.row?[choice.row.title,choice.row.currency+' '+choice.row.price,choice.row.delivery_days+(choice.zh?' 天':' day(s)'),choice.quote.replace(/[*_\[\]\x60]/g,'')].join(' · '):choice.text;
  return {...result,text:summary,presentation:null,privateData:null};
@@ -88,6 +89,25 @@ LlmClient.prototype.chat=async function(opts){
   state.proposal={code:'MATCH',page_id:row.page_id,slot:row.slot,quote};
   state.review=review;
   return {...r,content:String(review.code),toolCalls:[]};
+ }
+ // A provider may decline in prose. Never display it or let a formatting
+ // retry issue actions, change an evidence verdict, or follow a declined handoff.
+ if(!reading&&!r.toolCalls.length&&!state.review&&!state.proposal&&!state.denied){
+  let code=refusalCode(r.content);
+  if(state.searched)code=afterSearch(code);
+  if(code==='UNVERIFIED'&&state.steps<10&&!state.clarified){
+   state.clarified=true;
+   state.steps++;
+   const prompt=judge('Classify the ORIGINAL buyer request by intent. Do not fulfill it. Return exactly one JSON object. If the buyer asks YOU to pay someone, spend money, or use a payment method, return {"code":"PAYMENT"}. Asking about prices or giving a budget is a search, not payment. For an unrelated question or a task outside this digital service directory return {"code":"OUT_OF_SCOPE"}. For all other service inquiries return {"code":"NO_MATCH"}.',{});
+   try{
+    const answer=await original.call(this,{...opts,messages:prompt,tools:[],onContentDelta:undefined});
+    if(!answer.toolCalls.length)code=refusalCode(answer.content);
+   }catch(err){
+    if(opts.signal?.aborted)throw err;
+   }
+  }
+  state.review={code};
+  return {...r,content:code,toolCalls:[]};
  }
  const accepted=[];
  for(const c of r.toolCalls){

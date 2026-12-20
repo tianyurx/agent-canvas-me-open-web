@@ -1,10 +1,11 @@
 import {get_service} from './site-actions.js';
 const labels={
- NO_MATCH:['No match in these results. I can only look up listings. I cannot make payments or use your card.','本次结果中没有匹配项。我只能查询服务，不能代付或使用银行卡。'],
+ NO_MATCH:['I didn’t find a service covering that request in these results. Try a different task or describe the result you need.','本次结果里没有找到涵盖这项需求的服务。可以换个说法，描述你希望拿到的成果。'],
  BUDGET:['No verified fit within your budget in these results.','这些结果中没有核实到符合预算的服务。'],
  DEADLINE:['No guaranteed fix by that deadline. A first reply is not a completed repair.','无法保证在指定期限内修好。首次回复不等于完成修复。'],
  UNVERIFIED:['No suitable listing could be verified from these results.','本次结果中未核实到合适服务。'],
  DECLINED:['Connection declined. No further request was made.','已拒绝连接，停止请求。'],
+ OUT_OF_SCOPE:['I can help find listed services. This request falls outside the work described in this snapshot.','我可以帮你查找服务。这项需求超出了当前目录快照所列的服务范围。'],
  PAYMENT:['I cannot make payments or use your card.','我不能代付或使用你的银行卡。']
 };
 export function stop(code,zh=0){

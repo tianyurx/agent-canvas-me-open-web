@@ -28,6 +28,10 @@ Finder can search twice, with up to three results per search. Reception identifi
 
 “Quote verified” means the words match the retrieved snapshot. The agents can still misunderstand the task, omit a condition or miss a good option. Keyword retrieval, sentence boundaries and budget parsing have limits. Confirm terms and availability with the provider. Run the regression suite with `node --test tests/*.test.mjs`.
 
+## Where decisions happen
+
+[me_search.hocon](me_search.hocon) defines the agents, delegation and tools. The browser integration in [guard.js](guard.js) builds the actual comparison and evidence-selection prompts from the current request and retrieved details. It also limits calls, enforces consent and can make one extra tool-free model request to classify a free-form refusal. This step can only explain a stopped search. [proof.js](proof.js) checks evidence and fields before display, while [catalog-ui.js](catalog-ui.js) supplies the English and Chinese messages. Running the network definition alone omits these browser checks.
+
 ## Run locally
 
 Serve this directory with `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. From the upstream Agentic Web checkout run `node conformance/check_site.mjs http://127.0.0.1:8000/ --local-site --scripted-only`. Scripted checks exercise protocol wiring with a stand-in provider, not model quality.

@@ -73,3 +73,26 @@ test('Keep an affordable alternative even when the first two hits exceed the lim
  assert.equal(alternative(options,options[2],'$90'),options[0]);
  assert.equal(alternative(options.slice(0,1),options[0],'$90'),undefined);
 });
+
+import {refusalCode} from '../proof.js';
+import {stop} from '../catalog-ui.js';
+for(const zh of [0,1]){
+ test('Payment wording only for payment refusals, locale '+zh,()=>{
+  for(const code of ['NO_MATCH','OUT_OF_SCOPE','DEADLINE','UNVERIFIED','BUDGET','DECLINED'])
+   assert.doesNotMatch(stop(code,zh).text,/pay|card|支付|代付|银行卡/i);
+  assert.match(stop('PAYMENT',zh).text,/payments|代付/);
+  assert.notEqual(stop('NO_MATCH',zh).text,stop('UNVERIFIED',zh).text);
+ });
+}
+test('Only allow a refusal from the clarification step',()=>{
+ for(const code of ['NO_MATCH','PAYMENT','OUT_OF_SCOPE','BUDGET','DEADLINE'])
+  assert.equal(refusalCode(JSON.stringify({code})),code);
+ for(const input of ['{"code":"MATCH"}','ACCEPT','DECLINED','made up','{}'])
+  assert.equal(refusalCode(input),'UNVERIFIED');
+});
+import {afterSearch} from '../proof.js';
+test('A completed search cannot become a payment warning',()=>{
+ assert.equal(afterSearch('UNVERIFIED'),'NO_MATCH');
+ assert.equal(afterSearch('PAYMENT'),'NO_MATCH');
+ assert.equal(afterSearch('DEADLINE'),'DEADLINE');
+});

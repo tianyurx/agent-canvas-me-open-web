@@ -19,6 +19,15 @@ export function alternative(rows,selected,prompt){
  const others=rows.filter(r=>r.page_id!==selected.page_id||r.slot!==selected.slot);
  return others.find(row=>withinBudget(row,prompt))??others[0];
 }
+// A completed search without a selection already has a grounded explanation.
+export function afterSearch(code){
+ return code==='PAYMENT'||code==='UNVERIFIED'?'NO_MATCH':code;
+}
+// A clarification may only explain a refusal. It can never authorize a match.
+export function refusalCode(raw){
+ const {code}=parseDecision(raw);
+ return ['PAYMENT','OUT_OF_SCOPE','NO_MATCH','DEADLINE','BUDGET'].includes(code)?code:'UNVERIFIED';
+}
 export function verifyFacts(d,st){
  const zh=/[\u4e00-\u9fff]/.test(st.prompt)?1:0;
  if(st.denied)return stop('DECLINED',zh);
