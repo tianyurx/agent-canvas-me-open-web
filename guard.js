@@ -46,9 +46,23 @@ LlmClient.prototype.chat=async function(opts){
 
  observe(opts.messages);state.started=true;
  if(++state.steps>10)throw Error('step limit');
- const r=await original.call(this,{...opts,onContentDelta:undefined});
+ let r=await original.call(this,{...opts,onContentDelta:undefined});
  if(state.denied)return {content:'DECLINED',toolCalls:[],finishReason:'stop'};
  if(!r.toolCalls.length&&state.details.size&&opts.tools?.some(t=>t.function.name==='website_get_service')){
+   const answer=canonical(r.content);
+   // Retry formatting only if a complete evidence string is present together
+   // with extra text. Never manufacture a quote by cutting down the response.
+   const extra=answer.startsWith('MATCH: ') && [...state.details.values()].some(row=>
+     Object.values(row.evidence||{}).some(line=>answer.includes(line)&&answer!=='MATCH: '+line));
+   if(extra&&!state.retried&&state.steps<9&&!state.denied){
+    state.retried=true;
+    state.steps++;
+    track(2,'Rechecking format');
+    const messages=[...opts.messages,{role:'assistant',content:r.content},
+      {role:'user',content:'Formatting error. Return MATCH: followed by exactly ONE value of the evidence object, preserving punctuation. No second sentence, title, price, formatting or explanation. If unsuitable, return NO_MATCH.'}];
+    r=await original.call(this,{...opts,messages,tools:[],onContentDelta:undefined});
+    if(r.toolCalls.length||state.denied)return {content:'UNVERIFIED',toolCalls:[],finishReason:'stop'};
+   }
    state.quotes.add(canonical(r.content));
  }
  const accepted=[];

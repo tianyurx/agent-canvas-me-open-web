@@ -57,7 +57,7 @@ export const runs = [
     "source": "Earlier prototype"
   },
   {
-    "prompt": "Is there a troubleshooting consultation for an MCP integration that ChatGPT cannot reach? Show a verified match.",
+    "prompt": "I can spend up to $35 on troubleshooting my ChatGPT MCP connection. Can you find a suitable consultation?",
     "model": "gpt-5.4-nano-2026-03-17",
     "calls": [
       "finder",
