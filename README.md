@@ -10,7 +10,7 @@ A two-hour first reply can sound like a two-hour repair. This browser applicatio
 - **Verified match** uses a new GPT-5.4 nano run with the current evidence rules. The highlighted passage comes from the retrieved listing. The original request is in Chinese.
 - **Compare offers** and **Listing help** replay two real comparisons. Expand the other listing to see what the agents passed over. The highlighted sentence sits inside the full scope, including conditions and responsibilities.
 - **Missing limit** replays a different prototype run where the model stopped before the ten-answer cap. The new check blocks that excerpt. These are condensed, sanitized records with public sample data and local aliases. The verdict is recomputed in this browser. No model runs during replay.
-- **[Buyer Desk](https://buyer-desk-agent-canvas.humbletomato3.chatgpt.site/)** is a second origin. [Read its source and build instructions](buyer-desk/README.md). Decline or allow a keyless read through the real action bridge. For a model-driven handoff, use Guide in live chat and approve the network request separately. The second site checks remote details against its sample copy. A missing remote response produces no local recommendation.
+- **[Buyer Desk](https://agent-canvas-buyer-desk.pages.dev/)** is a second origin. [Read its source and build instructions](buyer-desk/README.md). Decline or allow a keyless read through the real action bridge. For a model-driven handoff, use Guide in live chat and approve the network request separately. The second site checks remote details against its sample copy. A missing remote response produces no local recommendation.
 
 ## Try it
 
