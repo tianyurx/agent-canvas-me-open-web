@@ -307,3 +307,12 @@ if (typeof window !== "undefined") {
  const settings=document.querySelector('.ns-settings');
  if(settings){settings.open=true;document.querySelector('#ns-connect-openrouter')?.scrollIntoView({block:'center'})}
 }
+
+if(typeof window!=='undefined'){
+ const button=document.querySelector('#connect'),official=document.querySelector('#ns-connect-openrouter');
+ if(button&&official&&AssistantMount.engine&&AssistantMount.needsKey(AssistantMount.engine)){
+  button.hidden=false;
+  button.onclick=()=>{const s=document.querySelector('.ns-settings');if(s)s.open=true;official.click()};
+  document.querySelector('#ns-apply')?.addEventListener('click',()=>setTimeout(()=>{if(!AssistantMount.needsKey(AssistantMount.engine))button.hidden=true},800));
+ }
+}

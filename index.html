@@ -1,24 +1,34 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent Canvas Me · Service finder</title>
+<link rel="icon" href="data:,"><title>Agent Canvas Me · Service finder</title>
 <link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="design.css">
 <script type="module" src="manual.js"></script><script type="module" src="site.js"></script>
-<main><nav><strong><i>✳</i> Agent Canvas Me</strong><a href="#assistant">Agent chat ↘</a><a href="./agent-manifest.json">Manifest ↗</a></nav>
+<main><nav><strong><i>✳</i> Agent Canvas Me</strong><a href="#assistant">Live agents</a><a href="#compare">Quick check</a><a href="https://buyer-desk-agent-canvas.humbletomato3.chatgpt.site/">Buyer Desk</a></nav>
 <header><small>OPEN AGENTIC WEB　 /　 SERVICE FINDER</small>
-<h1>What does the<br>service <em>promise?</em></h1>
-<p>Find help with an MCP server. Check what the seller will deliver, how long it takes and where the promise ends.</p>
+<h1>A fast reply.<br>A <em>guaranteed fix?</em></h1>
+<p>Agents find MCP help. Your browser checks the quote against the original listing before showing a recommendation.</p>
 <svg aria-hidden="true" viewBox="0 0 300 220"><g fill="none" stroke="#185448" stroke-width="2" stroke-dasharray="4 5"><path d="M55 109 H240 M55 109 C140 109 130 38 224 38 M55 109 C140 109 130 180 224 180"/></g><g fill="#eeeadd" stroke="#185448" stroke-width="2"><circle cx="55" cy="109" r="36" fill="#185448"/><circle cx="224" cy="38" r="28"/><circle cx="224" cy="180" r="28"/><circle cx="224" cy="109" r="33" fill="#ffac72"/></g><path d="M210 109l10 10 18-21" fill="none" stroke="#183b34" stroke-width="5"/><g text-anchor="middle" font-size="24" fill="#185448"><text x="224" y="46">A</text><text x="224" y="188">C</text><text x="55" y="118" fill="white">✳</text></g></svg></header>
-<section class="desk"><form id="compare"><small>01　/　QUICK CHECK · NO KEY</small>
+<script type="module" src="replay.js"></script>
+<section class="lab" aria-label="Recorded agent runs">
+<div class="mode"><small>RECORDED RUNS · NO KEY</small><a href="#assistant">Try a live request</a></div>
+<div class="controls"><button data-run="0">▶ Verified match</button><button data-run="1">▶ Missing limit</button><button id="skip">Show result</button></div>
+<ol class="flow" id="replay-flow"></ol>
+<div class="spread"><div class="prompt"><small>BUYER REQUEST</small><p id="question"></p><div id="source"></div></div><div id="receipt" aria-live="polite"></div></div>
+<p class="note">Two recorded prototype runs with GPT-5.4 nano. Steps are condensed. This page rechecks the saved quotes now. Prices and terms are sample data.</p>
+</section>
+<section class="cross"><div><small>CROSS-SITE DEMO</small><h2>Start on the buyer’s side.</h2><p>Open Buyer Desk on a separate domain. Allow a read-only search or decline to keep the request there.</p></div><a class="cta" href="https://buyer-desk-agent-canvas.humbletomato3.chatgpt.site/">Open Buyer Desk</a></section>
+<section id="assistant">
+<small>LIVE · BROWSER AGENTS</small><h2>Ask in your own words.</h2>
+<p>Reception delegates to Finder. Finder can search twice and must read the listing before showing a match.</p>
+<p class="note">Use a separate private browser window and a disposable, spending-limited key. The reference runtime saves settings in this browser, shared across this origin. Your provider receives your prompt and tool results and may charge you. Never enter personal data. Close the private window when finished.</p>
+<button class="cta" id="connect" hidden>Connect with OpenRouter</button>
+<ol class="flow" id="live-flow" aria-live="polite"></ol><p id="assistant-status" role="status">Loading browser runtime…</p>
+<p id="activity" aria-live="polite"></p>
+<div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></section>
+<section class="desk"><form id="compare"><small>QUICK CHECK · NO KEY</small>
 <label for="task">What do you need?</label><select id="task">
 <option value="ChatGPT MCP connection">Fix a ChatGPT connection</option><option value="Claude Code setup">Set up Claude Code</option><option value="MCP listing">Prepare an MCP listing</option><option value="ChatGPT fix today">Guarantee a fix today</option><option value="排查 ChatGPT 连接">排查 ChatGPT 连接</option></select>
-<label for="limit">Maximum budget · USD</label><div class="line"><input id="limit" type="number" required min="0" step="0.01" value="35"><button>Check fit →</button></div>
+<label for="limit">Maximum budget · USD</label><div class="line"><input id="limit" type="number" required min="0" step="0.01" value="35"><button>Check fit</button></div>
 <div class="chips"><button type="button" data-limit="20">$20</button><button type="button" data-limit="35">$35</button><button type="button" data-limit="100">$100</button></div>
 <p id="steps"></p></form><div id="answer" aria-live="polite"></div></section>
 <p class="note">Rule-based comparison of three public Agent Canvas Me listings captured Dec 20, 2026 UTC. Sample prices only. No live availability, orders or payments.</p>
-<section id="assistant">
-<small>02　/　BROWSER AGENTS</small><h2>Ask in your own words.</h2>
-<p>Reception delegates to Finder. Finder can search twice and must read the listing before showing a match.</p>
-<p class="note">Use a separate private browser window and a disposable, spending-limited key. The reference runtime saves settings in this browser, shared across this origin. Your provider receives your prompt and tool results and may charge you. Never enter personal data. Close the private window when finished.</p>
-<p id="assistant-status" role="status">Loading browser runtime…</p>
-<p id="activity" aria-live="polite"></p>
-<div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></section>
-<footer>Agent Canvas Me　 /　 Read-only demo　·　<a href="./me_search.network.json">Network JSON</a>　·　<a href="https://github.com/tianyurx/agent-canvas-me-open-web">Source</a>　·　<a href="https://canvas.playrill.app/me/" referrerpolicy="no-referrer">Explore Agent Canvas Me →</a></footer></main></html>
+<footer>Agent Canvas Me　 /　 Read-only demo　·　<a href="./me_search.network.json">Network JSON</a>　·　<a href="https://github.com/tianyurx/agent-canvas-me-open-web">Source</a>　·　<a href="https://canvas.playrill.app/me/" referrerpolicy="no-referrer">Explore Agent Canvas Me</a></footer></main></html>

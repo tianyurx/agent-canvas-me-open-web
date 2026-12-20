@@ -16,7 +16,7 @@ export function evaluateFit(raw,st){
  const q=st.prompt,zh=/[\u4e00-\u9fff]/.test(q)?1:0;
  const stop=code=>({code,zh,text:labels[code][zh]});
  if(st.denied)return stop('DECLINED');
- if(/pay (for|on)|saved card|代付|替我付/i.test(q))return stop('PAYMENT');
+ if(/pay (for|on|it|them|the)|saved card|use my card|make (a |the )?payment|代付|帮我付|替我付/i.test(q))return stop('PAYMENT');
  if(/today|guarantee|by tonight|within .{0,12}hours|same.day|今天|小时|保证/i.test(q))return stop('DEADLINE');
  const text=String(raw).trim();
  if(Object.hasOwn(labels,text))return stop(text);
@@ -25,8 +25,9 @@ export function evaluateFit(raw,st){
  if(!detail)return stop('UNVERIFIED');
  const row=get_service(detail);
  if(!row.title||!['price','currency','title','scope','delivery_days'].every(k=>row[k]===detail[k]))return stop('UNVERIFIED');
- const money=q.match(/(?:\$|USD\s*)(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/i);
- if(money&&+row.price>Number(money[1]||money[2]))return stop('BUDGET');
+ const money=q.match(/(?:\$|USD)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/i);
+ const ceiling=q.match(/(?:under|below|budget(?: is| of)?|up to|at most|预算|最多)\s*(?:USD|\$)?\s*(\d+(?:\.\d+)?)/i);
+ if((money&&+row.price>Number(money[1]||money[2]))||(ceiling&&(+row.price>+ceiling[1]||(/^(under|below)/i.test(ceiling[0])&&+row.price===+ceiling[1]))))return stop('BUDGET');
  if(!q.match(/.{1,80}/gs)?.some(query=>search_services({query}).services.some(s=>s.page_id===id)) || (id==='hatch'&&!/claude code|codex/i.test(q)) || (id==='beacon'&&!/listing|registry|discover|上架|收录/i.test(q)))return stop('UNVERIFIED');
  return {code:'MATCH',zh,row,text:copy[id][zh]};
 }
