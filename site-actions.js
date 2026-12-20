@@ -7,7 +7,12 @@ export function search_services({query}){
  return {services:rows.slice(0,3).map(({scope,...r})=>r)};
 }
 export function get_service({page_id,slot}){
- return catalog.find(r=>r.page_id===page_id&&r.slot===slot)??{ok:false,reason:'Unknown sample'};
+ const row=catalog.find(r=>r.page_id===page_id&&r.slot===slot);
+ if(!row)return {ok:false,reason:'Unknown sample'};
+ const lines=row.scope.split(/(?<=[.!?])\s+/);
+ const evidence=row.page_id==='rescue'?{troubleshooting:lines[0],response_time:lines[2]}:
+   row.page_id==='hatch'?{setup:lines[1]}:{listing:lines[1]};
+ return {...row,evidence};
 }
 export function registerActions(actions,bridge=false){
  for(const [name,execute,description,properties] of [

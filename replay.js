@@ -4,21 +4,21 @@ const $=id=>document.getElementById(id);
 let timer;
 function play(index,instant=false){
  clearInterval(timer);
- const run=runs[index],id=run.row.creator.toLowerCase(),row={...run.row,page_id:id,slot:0};
+ const run=runs[index];
  const box=$('receipt'), labels=[run.calls.includes('me_search')?'Partner accepted':'Task received','search_services','get_service','Checking quote'];
- const v=verify('MATCH: '+run.quote,{replay:true,prompt:run.prompt,details:new Map([[id,row]])});
+ const v=verify('MATCH: '+run.quote,{prompt:run.prompt,details:new Map(run.details.map(r=>[r.page_id,r]))});
  $('question').textContent=run.prompt;
- $('source').textContent=run.model+' · '+run.calls.map(s=>s.replace('website_','')).join(' / ');
+ $('source').textContent=run.source+' · '+run.model+' · '+run.calls.map(s=>s.replace('website_','')).join(' / ');
  document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.run===index)));
  let i=instant?3:0;
  function tick(){
   box.className='result';box.replaceChildren();
   if(i<3){
-   box.textContent=['Reception passed the public request to Finder.','Finder searched the sample listings.','Finder read the full scope from '+row.creator+'.'][i];
+   box.textContent=['Reception passed the public request to Finder.','Finder searched the sample listings.','Finder read the full scope from '+run.details.map(r=>r.creator).join(' and ')+'.'][i];
   }else{
-   clearInterval(timer);labels[3]=v.quote?'Quote verified':'Match blocked';
+   clearInterval(timer);labels[3]=v.row?'Match verified':v.code==='DEADLINE'?'No fix promised':'Match blocked';
    evidence(box,v);
-   if(!v.quote){
+   if(v.blocked){
     const x=document.createElement('div');x.className='audit';
     const head=document.createElement('small');head.textContent='Source context · omitted words highlighted';
     const mark=document.createElement('mark'),sentence=v.context||'';
@@ -30,7 +30,7 @@ function play(index,instant=false){
     box.append(x)
    }
   }
-  flow($('replay-flow'),i,labels.map((s,j)=>j<=i?s:''),i===3&&!v.quote);
+  flow($('replay-flow'),i,labels.map((s,j)=>j<=i?s:''),i===3&&!v.row);
   i++;
  }
  tick();if(!instant)timer=setInterval(tick,1250);

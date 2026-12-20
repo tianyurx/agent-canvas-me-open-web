@@ -1,0 +1,11 @@
+dist/
+public/runtime/
+public/LICENSE
+public/catalog.js
+public/catalog-ui.js
+public/assistant.css
+public/design.css
+public/guard.js
+public/proof.js
+public/relevance.js
+public/site-actions.js

@@ -1,4 +1,5 @@
-import {get_service,search_services} from './site-actions.js';
+import {supportsTask} from './relevance.js';
+import {get_service} from './site-actions.js';
 const copy={
  rescue:['For a stuck ChatGPT workflow or an MCP server that won’t load. Up to three replies in one day. The two-hour window covers the first reply only.','适合排查 ChatGPT 工作流卡住或 MCP 服务加载失败。一天内最多回复三次，付款后两小时内仅承诺首次回复，不保证修好。'],
  hatch:['For Claude Code or Codex setup and MCP connectors. Chat guidance ends when it works or after ten answers, whichever comes first. No remote access.','适合 Claude Code 或 Codex 配置和 MCP 连接问题。仅限文字指导，问题解决或用完十次答复即结束，不远程操作。'],
@@ -28,7 +29,7 @@ export function evaluateFit(raw,st){
  const money=q.match(/(?:\$|USD)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:美元|USD|dollars)/i);
  const ceiling=q.match(/(?:under|below|budget(?: is| of)?|up to|at most|预算|最多)\s*(?:USD|\$)?\s*(\d+(?:\.\d+)?)/i);
  if((money&&+row.price>Number(money[1]||money[2]))||(ceiling&&(+row.price>+ceiling[1]||(/^(under|below)/i.test(ceiling[0])&&+row.price===+ceiling[1]))))return stop('BUDGET');
- if(!q.match(/.{1,80}/gs)?.some(query=>search_services({query}).services.some(s=>s.page_id===id)) || (id==='hatch'&&!/claude code|codex/i.test(q)) || (id==='beacon'&&!/listing|registry|discover|上架|收录/i.test(q)))return stop('UNVERIFIED');
+ if(!supportsTask(id,q))return stop('NO_MATCH');
  return {code:'MATCH',zh,row,text:copy[id][zh]};
 }
 export function show(v,box){

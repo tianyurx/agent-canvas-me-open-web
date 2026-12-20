@@ -6,9 +6,9 @@ A two-hour first reply can sound like a two-hour repair. This browser applicatio
 
 ## Start with evidence
 
-- **Verified match** replays a real GPT-5.4 nano prototype run. The model returned an excerpt. The browser highlights those exact words inside the full source sentence.
+- **Reply vs. fix** shows a complete sentence from an earlier GPT-5.4 nano run. It supports a first reply in two hours. The browser declines to promise a repair.
 - **Missing limit** replays a different prototype run where the model stopped before the ten-answer cap. The new check blocks that excerpt. These are condensed, sanitized records with public sample data and local aliases. The verdict is recomputed in this browser. No model runs during replay.
-- **[Buyer Desk](https://buyer-desk-agent-canvas.humbletomato3.chatgpt.site/)** is a second origin. Decline or allow a keyless read through the real action bridge. For a model-driven handoff, use Guide in live chat and approve the network request separately. The second site checks remote details against its sample copy. A missing remote response produces no local recommendation.
+- **[Buyer Desk](https://buyer-desk-agent-canvas.humbletomato3.chatgpt.site/)** is a second origin. [Read its source and build instructions](buyer-desk/README.md). Decline or allow a keyless read through the real action bridge. For a model-driven handoff, use Guide in live chat and approve the network request separately. The second site checks remote details against its sample copy. A missing remote response produces no local recommendation.
 
 ## Try it
 
@@ -22,7 +22,7 @@ Provider settings are saved by the reference runtime in browser storage shared a
 
 Agent Canvas Me already had public listings. This independent challenge project adds a browser-based Reception → Finder network, a public read-only action bridge, scoped search, per-turn verification, bilingual result cards and an interactive budget comparison. It contains three public sample listings with local identifiers. There is no live inventory, access to private platform code, checkout or order creation.
 
-Finder has a two-query limit. The page checks returned details against the local snapshot before presenting a recommendation. It renders price, currency, delivery and scope from listing data. For a live match, Finder must return a complete verbatim scope sentence. Reception must preserve it. The page checks a unique match to the current search and detail, displays the original sentence and supplies bounded explanations. This checks wording and sample fields. It does not prove semantic relevance or current availability. Keyword and budget parsing are limited. Unsupported outputs can end without a recommendation.
+Finder has a two-query limit. The page checks returned details against the local snapshot before presenting a recommendation. It renders price, currency, delivery and scope from listing data. For a live match, Finder must return a complete verbatim scope sentence. Reception must preserve it. The page checks a unique match to the current search and detail, displays the original sentence and supplies bounded explanations. A conservative task classifier requires a supported tool and task. A separate rule restricts which complete sentences can support each task. A safety notice cannot justify a recommendation. This is a narrow policy for three samples. It can miss paraphrases or misread mixed requests and cannot establish availability. Run the regression suite with `node --test tests/*.test.mjs`. Keyword and budget parsing are limited. Unsupported outputs can end without a recommendation.
 
 ## Run locally
 

@@ -1,3 +1,4 @@
+import {supportsQuote} from './relevance.js';
 import {evaluateFit,show} from './catalog-ui.js';
 import {get_service} from './site-actions.js';
 
@@ -13,11 +14,10 @@ export function verify(raw,st){
       && row.scope.includes(quote);
  });
  if(candidates.length!==1 || quote.length<18)return fail();
- const row=candidates[0], pos=row.scope.indexOf(quote);
+ const row=candidates[0];
  const sentence=row.scope.split(/(?<=[.!?])\s+/).find(s=>s.includes(quote));
- if(!sentence || (!st.replay && sentence!==quote) || !sentence.endsWith(quote) || (pos && !/\s/.test(row.scope[pos-1])) ||
-    /\b(no|not|never|unless|only|without|cannot|except)\b/i.test(sentence.slice(0,-quote.length)))
-   return {...fail(),blocked:true,context:sentence};
+ if(!sentence||sentence!==quote)return {...fail(),blocked:true,context:sentence};
+ if(!supportsQuote(row,st.prompt,quote))return {...fail(),unrelated:true};
  const result=evaluateFit('MATCH: '+row.page_id,st);
  if(result.code==='DEADLINE' && /reply|answers|guarantee/i.test(quote))return {...result,quote,sentence};
  return result.row?{...result,quote,sentence}:result;
@@ -27,6 +27,11 @@ export function evidence(box,v){
  if(v.blocked){
   const p=document.createElement('p');
   p.textContent=v.zh?'引文缺少完整条件，推荐已拦截。':'Incomplete evidence. The recommendation was withheld.';
+  box.append(p);
+ }
+ if(v.unrelated){
+  const p=document.createElement('p');
+  p.textContent=v.zh?'原文不能证明该服务适合这个需求。':'The source sentence does not establish a fit for this task.';
   box.append(p);
  }
  if(!v.quote)return;

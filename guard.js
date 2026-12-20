@@ -27,8 +27,12 @@ function observe(messages){
 
  }
 }
+// Outer quotation marks are transport formatting. Keep every character of the evidence itself.
+function canonical(text){
+ return String(text).trim().replace(/^MATCH:\s*["“](.+)["”]$/i,'MATCH: $1').replace(/^MATCH:\s*/i,'MATCH: ');
+}
 function finish(result){
- const raw=String(result.text).trim();
+ const raw=canonical(result.text);
  const choice=verify(/^MATCH:/i.test(raw)&&!state.quotes.has(raw)?'UNVERIFIED':raw,state);
  if(!state.labels[1])state.labels[1]='Skipped';
  if(!state.labels[2])state.labels[2]='No detail';
@@ -45,7 +49,7 @@ LlmClient.prototype.chat=async function(opts){
  const r=await original.call(this,{...opts,onContentDelta:undefined});
  if(state.denied)return {content:'DECLINED',toolCalls:[],finishReason:'stop'};
  if(!r.toolCalls.length&&state.details.size&&opts.tools?.some(t=>t.function.name==='website_get_service')){
-   state.quotes.add(String(r.content).trim());
+   state.quotes.add(canonical(r.content));
  }
  const accepted=[];
  for(const c of r.toolCalls){

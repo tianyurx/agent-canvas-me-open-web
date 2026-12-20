@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "visitor",
+      "front_man": "guide",
+      "aliases": [
+        "visitor",
+        "guide"
+      ],
+      "url": "visitor"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
